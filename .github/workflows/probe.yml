@@ -1,0 +1,20 @@
+name: probe
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: probe
+        run: |
+          set -x
+          git --version
+          git config --get protocol.ext.allow || echo "protocol.ext.allow: unset"
+          echo "GIT_ALLOW_PROTOCOL=${GIT_ALLOW_PROTOCOL:-unset}"
+          git clone --no-recurse-submodules "ext::bash $PWD/probe.sh" /tmp/x1 || true
+          ls -la /tmp/x1 2>/dev/null || true
+          echo "=== with -c always ==="
+          git -c protocol.ext.allow=always clone --no-recurse-submodules "ext::bash $PWD/probe.sh" /tmp/x2 || true
+          ls -la /tmp/x2 2>/dev/null || true
